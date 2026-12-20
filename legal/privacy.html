@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>プライバシーポリシー / Privacy Policy — Crack Width Analyzer</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="../diagnostics.css">
+</head>
+<body>
+  <div class="container legal-page">
+    <header class="app-header">
+      <div class="brand">
+        <a href="../index.html" class="back-link" aria-label="トップページへ戻る / Back to Top">&larr; <span data-i18n="back">戻る</span></a>
+        <h1 data-i18n="title">プライバシーポリシー</h1>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="langToggle" class="icon-btn" aria-label="Switch language">EN</button>
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="Toggle theme">☀️</button>
+      </div>
+    </header>
+
+    <main class="card legal-content">
+      <section data-lang="ja">
+        <h2>プライバシーポリシー</h2>
+        <p class="muted">最終更新日：2026年12月 / バージョン 0.1.0</p>
+
+        <h3>1. 完全ローカル処理（写真・データの非送信）</h3>
+        <p>本アプリで撮影した現場写真、読み込んだ画像、クラック抽出マスク、測定結果、部位メモは、すべてお使いの端末のブラウザ内のみで処理されます。これらのデータが外部サーバーへ送信・保存・共有されることは一切ありません。</p>
+
+        <h3>2. カメラおよびセンサー権限の利用目的</h3>
+        <ul>
+          <li><strong>カメラ（getUserMedia）</strong>：ひび割れ静止画の撮影にのみ使用します。撮影完了後または画面離脱時にカメラストリームは自動停止されます。</li>
+          <li><strong>傾き・加速度センサー（任意）</strong>：撮影時に壁面・床面との正対（平行度）を画面ガイド表示するためにのみ使用します。センサーなしでも写真読込・解析機能は利用できます。</li>
+        </ul>
+
+        <h3>3. ブラウザ内ストレージ（localStorage / sessionStorage）</h3>
+        <p>テーマ設定（ダーク／ライト）、表示言語（日本語／英語）、診断結果プロファイル（<code>crack_profile</code>）を端末内の <code>localStorage</code> および <code>sessionStorage</code> に保存します。トラッキング目的のCookieや広告識別子は使用しません。</p>
+
+        <h3>4. 外部CDNへの接続</h3>
+        <p>グラフ描画（Chart.js v4.5.1）およびZIP生成（JSZip v3.10.1）のため、静的スクリプトを <strong>jsDelivr CDN</strong> から Subresource Integrity（SRI）検証付きで読み込みます。CDNへのリクエストには一般的なHTTP接続情報（IPアドレス・User-Agent等）が含まれますが、写真・計測データは一切含まれません。</p>
+      </section>
+
+      <section data-lang="en" hidden>
+        <h2>Privacy Policy</h2>
+        <p class="muted">Last Updated: December 2026 / Version 0.1.0</p>
+
+        <h3>1. 100% Local Processing (No Data Upload)</h3>
+        <p>All captured photos, imported images, extracted crack masks, width measurements, and inspection notes are processed exclusively inside your browser. No photos or inspection data are ever transmitted to or stored on any external server.</p>
+
+        <h3>2. Camera and Sensor Permissions</h3>
+        <ul>
+          <li><strong>Camera (getUserMedia)</strong>: Used solely to capture still images of cracks. The camera stream is automatically stopped once you proceed to analysis or leave the page.</li>
+          <li><strong>Orientation / Motion Sensors (Optional)</strong>: Used solely to display the wall/floor parallel alignment guide while framing a photo. You can still load existing photos without motion sensors.</li>
+        </ul>
+
+        <h3>3. Local Browser Storage</h3>
+        <p>The app stores your theme preference, language preference, and diagnostic profile (<code>crack_profile</code>) locally in <code>localStorage</code> and <code>sessionStorage</code>. No analytics, tracking cookies, or advertising IDs are used.</p>
+
+        <h3>4. External CDN Requests</h3>
+        <p>Static scripts for Chart.js v4.5.1 and JSZip v3.10.1 are loaded from <strong>jsDelivr CDN</strong> with Subresource Integrity (SRI) verification and <code>referrerpolicy="no-referrer"</code>. Standard HTTP headers are sent to fetch those static scripts, never your photos or measurement data.</p>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <a href="../index.html" data-i18n="backHome">トップページへ戻る</a>
+      <span aria-hidden="true">·</span>
+      <a href="./terms.html" data-i18n="termsLink">利用規約</a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var savedTheme = localStorage.getItem('crack_theme') || 'dark';
+      var savedLang = localStorage.getItem('crack_lang') || 'ja';
+      var themeBtn = document.getElementById('themeToggle');
+      var langBtn = document.getElementById('langToggle');
+      var dict = {
+        ja: { back: '戻る', title: 'プライバシーポリシー', backHome: 'トップページへ戻る', termsLink: '利用規約' },
+        en: { back: 'Back', title: 'Privacy Policy', backHome: 'Back to Top', termsLink: 'Terms of Use' }
+      };
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        themeBtn.textContent = theme === 'light' ? '🌙' : '☀️';
+        localStorage.setItem('crack_theme', theme);
+      }
+      function applyLang(lang) {
+        document.documentElement.lang = lang;
+        langBtn.textContent = lang === 'ja' ? 'EN' : 'JA';
+        document.querySelectorAll('[data-lang]').forEach(function (el) {
+          el.hidden = el.getAttribute('data-lang') !== lang;
+        });
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n');
+          if (dict[lang] && dict[lang][key]) el.textContent = dict[lang][key];
+        });
+        localStorage.setItem('crack_lang', lang);
+      }
+      applyTheme(savedTheme);
+      applyLang(savedLang);
+      themeBtn.addEventListener('click', function () {
+        applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+      });
+      langBtn.addEventListener('click', function () {
+        applyLang(document.documentElement.lang === 'ja' ? 'en' : 'ja');
+      });
+    })();
+  </script>
+</body>
+</html>

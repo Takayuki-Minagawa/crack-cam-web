@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>クラック抽出 ＆ 簡易幅推定カメラ / Crack Width Analyzer</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="appShell" class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <a href="../index.html" class="icon-btn" aria-label="トップへ戻る / Back to Top">&larr;</a>
+        <img src="../favicon.svg" alt="" class="brand-icon" width="28" height="28">
+        <h1 data-i18n="appTitle">クラック抽出・幅推定</h1>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="langToggle" class="icon-btn" aria-label="Switch language">EN</button>
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="Toggle theme">☀️</button>
+        <button type="button" id="helpBtn" class="icon-btn" aria-label="Help / Manual">?</button>
+      </div>
+    </header>
+
+    <nav class="step-bar" aria-label="Workflow steps">
+      <button type="button" id="stepBtn1" class="step-btn active" data-step="1" data-i18n="step1">1.撮影/読込</button>
+      <button type="button" id="stepBtn2" class="step-btn" data-step="2" disabled data-i18n="step2">2.較正</button>
+      <button type="button" id="stepBtn3" class="step-btn" data-step="3" disabled data-i18n="step3">3.幅計測</button>
+      <button type="button" id="stepBtn4" class="step-btn" data-step="4" disabled data-i18n="step4">4.保存</button>
+    </nav>
+
+    <div id="appStatus" class="status-banner" role="status" aria-live="polite" data-i18n="statusReady">
+      写真を撮影するか、アルバム読込・デモ画像で解析を開始してください。
+    </div>
+
+    <main>
+      <!-- STEP 1: Capture / Photo Import / Demo -->
+      <section id="stepCapture" class="card">
+        <div class="card-title">
+          <span data-i18n="captureTitle">撮影 ＆ 画像読込</span>
+          <div class="seg-group" role="group" aria-label="Surface mode">
+            <button type="button" id="modeWallBtn" class="seg-btn active" data-i18n="modeWall">壁面(垂直)</button>
+            <button type="button" id="modeFloorBtn" class="seg-btn" data-i18n="modeFloor">床面(水平)</button>
+          </div>
+        </div>
+
+        <div class="camera-stage">
+          <video id="cameraVideo" playsinline autoplay muted></video>
+          <div id="cameraPlaceholder" class="camera-placeholder">
+            <p data-i18n="cameraIdleHint">背面カメラを起動して接写（15〜30cm・定規や100円玉を同梱）するか、既存写真・デモ画像を読み込んでください。</p>
+          </div>
+          <div id="parallelGuide" class="parallel-guide" aria-hidden="true"></div>
+          <div id="parallelBadge" class="parallel-badge" data-i18n="guideStandby">正対ガイド待機中</div>
+        </div>
+
+        <div class="btn-grid-2" style="margin-bottom: 8px;">
+          <button type="button" id="startCameraBtn" class="btn btn-secondary" data-i18n="startCamera">カメラ起動</button>
+          <button type="button" id="captureBtn" class="btn btn-primary" disabled data-i18n="capturePhoto">撮影して解析へ</button>
+        </div>
+
+        <div class="btn-grid-2" style="margin-bottom: 8px;">
+          <button type="button" id="uploadPhotoBtn" class="btn btn-secondary" data-i18n="uploadPhoto">写真を読み込む</button>
+          <button type="button" id="loadDemoBtn" class="btn btn-success" data-i18n="loadDemo">デモ画像で試す</button>
+        </div>
+
+        <button type="button" id="importJsonBtn" class="btn btn-secondary btn-block btn-sm" data-i18n="importJson">
+          保存済みJSONを復元
+        </button>
+
+        <input type="file" id="photoFileInput" accept="image/*" hidden>
+        <input type="file" id="jsonFileInput" accept="application/json,.json" hidden>
+      </section>
+
+      <!-- STEP 2 & 3: Interactive Analysis -->
+      <section id="stepAnalyze" hidden>
+        <div class="card">
+          <div class="card-title">
+            <span id="analyzeCardTitle" data-i18n="canvasTitle">解析キャンバス</span>
+            <div class="seg-group" role="group" aria-label="Tool mode">
+              <button type="button" id="toolCalibrateBtn" class="seg-btn active" data-i18n="toolCalibrate">スケール較正</button>
+              <button type="button" id="toolMeasureBtn" class="seg-btn" data-i18n="toolMeasure">幅計測</button>
+              <button type="button" id="toolPanBtn" class="seg-btn" data-i18n="toolPan">移動</button>
+            </div>
+          </div>
+
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas id="workCanvas" width="640" height="480" aria-label="Crack analysis canvas"></canvas>
+          </div>
+
+          <div class="toolbar-row">
+            <button type="button" id="zoomOutBtn" class="btn btn-sm" aria-label="Zoom out">-</button>
+            <span id="zoomLabel" class="muted">100%</span>
+            <button type="button" id="zoomInBtn" class="btn btn-sm" aria-label="Zoom in">+</button>
+            <button type="button" id="zoomResetBtn" class="btn btn-sm" data-i18n="zoomReset">全体</button>
+            <button type="button" id="retakeBtn" class="btn btn-sm" style="margin-left:auto;" data-i18n="retake">画像変更</button>
+          </div>
+
+          <!-- Overlay & Adaptive Threshold Controls -->
+          <div class="toolbar-row">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="maskToggle" checked>
+              <span data-i18n="maskHighlight">クラック強調</span>
+            </label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="scaleOverlayToggle">
+              <span data-i18n="scaleOverlay">透過スケール(0.1-1.0mm)</span>
+            </label>
+          </div>
+
+          <div class="field-row">
+            <label for="thresholdSlider"><span data-i18n="thresholdLabel">抽出感度 C</span>: <strong id="thresholdValue">14</strong></label>
+            <input type="range" id="thresholdSlider" min="4" max="35" step="1" value="14">
+            <select id="maskColorSelect" style="width:auto;" aria-label="Highlight color">
+              <option value="red" data-i18n="colorRed">赤</option>
+              <option value="cyan" data-i18n="colorCyan">シアン</option>
+            </select>
+          </div>
+
+          <!-- Calibration Subpanel -->
+          <div id="calibrationControls">
+            <div class="field-row">
+              <label for="presetSelect" data-i18n="presetLabel">基準スケール</label>
+              <select id="presetSelect">
+                <option value="coin100">100円玉 (22.6 mm)</option>
+                <option value="cardShort">カード短辺 (53.98 mm)</option>
+                <option value="ruler10">定規 10 mm</option>
+                <option value="ruler50">定規 50 mm</option>
+                <option value="custom">任意入力 (mm)</option>
+              </select>
+            </div>
+            <div id="customLengthRow" class="field-row" hidden>
+              <label for="customLengthInput" data-i18n="customMmLabel">実寸 (mm)</label>
+              <input type="number" id="customLengthInput" min="0.5" max="1000" step="0.1" value="20" style="width:120px;">
+            </div>
+            <p class="muted" data-i18n="calHint">基準物の両端2点をタップ（またはドラッグ）して換算スケールを決定してください。</p>
+            <div class="btn-grid-2">
+              <button type="button" id="clearCalBtn" class="btn btn-sm" data-i18n="clearCal">較正リセット</button>
+              <button type="button" id="toMeasureStepBtn" class="btn btn-primary btn-sm" data-i18n="nextMeasure">幅計測へ進む &rarr;</button>
+            </div>
+          </div>
+
+          <!-- Measure Subpanel -->
+          <div id="measureControls" hidden>
+            <p class="muted" data-i18n="measureHint">ひび割れを直交して横切る2点をタップ（またはドラッグ）すると、輝度谷の半値幅(FWHM)から幅を推定します（最大5箇所）。</p>
+            <div class="btn-grid-2">
+              <button type="button" id="deleteMeasureBtn" class="btn btn-sm" data-i18n="deleteSelected">選択行を削除</button>
+              <button type="button" id="toReportStepBtn" class="btn btn-primary btn-sm" data-i18n="nextReport">調査カード・保存へ &rarr;</button>
+            </div>
+          </div>
+
+          <!-- 1px Fine-tune D-pad -->
+          <div class="nudge-panel" id="nudgePanel">
+            <div>
+              <div class="muted" data-i18n="nudgeLabel">1px微調整</div>
+              <div class="seg-group" style="margin-top:4px;">
+                <button type="button" id="nudgeP1Btn" class="seg-btn active">P1</button>
+                <button type="button" id="nudgeP2Btn" class="seg-btn">P2</button>
+              </div>
+            </div>
+            <div class="nudge-pad" aria-label="1px fine tune">
+              <button type="button" id="nudgeLeftBtn" aria-label="Left">&larr;</button>
+              <button type="button" id="nudgeUpBtn" aria-label="Up">&uarr;</button>
+              <button type="button" id="nudgeRightBtn" aria-label="Right">&rarr;</button>
+              <span></span>
+              <button type="button" id="nudgeDownBtn" aria-label="Down">&darr;</button>
+              <span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpiWidth">推定クラック幅</div>
+            <div class="kpi-value" id="kpiWidthVal">-- mm</div>
+            <div class="kpi-sub" id="kpiWidthClass">--</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpiScale">換算分解能</div>
+            <div class="kpi-value" id="kpiScaleVal">--</div>
+            <div class="kpi-sub" id="kpiScaleSub">--</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpiConfidence">コントラスト信頼度</div>
+            <div class="kpi-value" id="kpiConfVal">--</div>
+            <div class="kpi-sub" id="kpiConfSub">--</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpiTilt">撮影正対角</div>
+            <div class="kpi-value" id="kpiTiltVal">--</div>
+            <div class="kpi-sub" id="kpiTiltSub">--</div>
+          </div>
+        </div>
+
+        <!-- Profile Chart -->
+        <div class="card">
+          <div class="card-title">
+            <span data-i18n="chartTitle">横断輝度プロファイル (FWHM)</span>
+            <span class="muted" id="chartMeta"></span>
+          </div>
+          <div class="chart-box">
+            <canvas id="profileChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Multi-point measurement list -->
+        <div class="card">
+          <div class="card-title">
+            <span data-i18n="tableTitle">計測箇所一覧（最大5箇所）</span>
+            <button type="button" id="clearAllMeasureBtn" class="btn btn-sm" data-i18n="clearAll">全消去</button>
+          </div>
+          <table class="measure-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th data-i18n="colWidthMm">幅 (mm)</th>
+                <th data-i18n="colWidthPx">幅 (px)</th>
+                <th data-i18n="colConf">信頼度</th>
+              </tr>
+            </thead>
+            <tbody id="measureTableBody">
+              <tr><td colspan="4" class="muted" data-i18n="noMeasurements">まだ計測ラインがありません</td></tr>
+            </tbody>
+          </table>
+          <div class="measure-summary" id="measureSummary"></div>
+        </div>
+      </section>
+
+      <!-- STEP 4: Inspection Card & Export -->
+      <section id="stepReport" class="card" hidden>
+        <div class="card-title">
+          <span data-i18n="reportTitle">調査カード作成 ＆ エクスポート</span>
+          <button type="button" id="backToAnalyzeBtn" class="btn btn-sm" data-i18n="backAnalyze">&larr; 計測へ戻る</button>
+        </div>
+
+        <div class="field-row">
+          <label for="locationInput" data-i18n="locationLabel">部位ラベル</label>
+          <input type="text" id="locationInput" maxlength="80" placeholder="例: RC基礎 南面 / South Foundation">
+        </div>
+        <div class="field-row" style="align-items:flex-start;">
+          <label for="memoInput" style="margin-top:6px;" data-i18n="memoLabel">現場メモ</label>
+          <textarea id="memoInput" rows="2" maxlength="300" placeholder="状況・経過観察メモ等"></textarea>
+        </div>
+
+        <canvas id="reportCanvas" class="report-preview" width="1200" height="900" aria-label="Inspection report preview"></canvas>
+
+        <div class="btn-grid-2" style="margin-bottom:8px;">
+          <button type="button" id="exportPngBtn" class="btn btn-primary" data-i18n="exportPng">調査カード PNG</button>
+          <button type="button" id="exportZipBtn" class="btn btn-success" data-i18n="exportZip">まとめて ZIP</button>
+        </div>
+        <div class="btn-grid-3">
+          <button type="button" id="exportCsvBtn" class="btn btn-sm" data-i18n="exportCsv">CSV出力</button>
+          <button type="button" id="exportJsonBtn" class="btn btn-sm" data-i18n="exportJson">JSON出力</button>
+          <button type="button" id="shareCardBtn" class="btn btn-sm" data-i18n="shareBtn">共有</button>
+        </div>
+
+        <div class="disclaimer-box" data-i18n="disclaimer">
+          免責事項：本アプリはひび割れ調査の補助・簡易目安の算出ツールです。厳密な幅測定・構造診断・瑕疵判定にはクラックスケール・クラックマイクロスコープ等の専用器具と専門家による判断を使用してください。
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>Crack Width Analyzer v0.1.0</span>
+      <span aria-hidden="true">·</span>
+      <a href="../legal/terms.html" data-i18n="termsLink">利用規約</a>
+      <span aria-hidden="true">·</span>
+      <a href="../legal/privacy.html" data-i18n="privacyLink">プライバシーポリシー</a>
+    </footer>
+  </div>
+
+  <!-- Bilingual Simple Manual / Help Modal -->
+  <div id="helpModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="helpModalTitle" data-i18n="helpTitle">使い方ガイド・免責事項</h2>
+        <button type="button" id="closeHelpBtn" class="icon-btn" aria-label="Close help">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div data-help-lang="ja">
+          <h3>簡易マニュアル（4ステップ）</h3>
+          <ol>
+            <li><strong>撮影 / 画像読込</strong>：ひび割れの横に100円玉（22.6mm）や定規を置き、約15〜30cmの距離から正対ガイド（緑枠）を参考に撮影します。既存の写真読込や「デモ画像で試す」も利用できます。</li>
+            <li><strong>スケール較正</strong>：基準スケールを選び、写真内の基準物の両端2点をタップします。ズレた場合は下部の「1px微調整」ボタンで合わせられます。</li>
+            <li><strong>クラック強調 ＆ 幅計測</strong>：「抽出感度 C」スライダーでひび割れ表示を調整し、「幅計測」モードでひび割れを直交して横切る2点を指定します。輝度断面グラフの谷の半値幅（FWHM）から推定幅（mm）を算出します（最大5箇所）。</li>
+            <li><strong>調査カード保存</strong>：部位ラベルとメモを入力し、調査カード（PNG）・CSV・JSON・ZIPをローカル保存できます。</li>
+          </ol>
+          <h3>精度と制約・免責事項</h3>
+          <ul>
+            <li>1pxあたりの実寸が <strong>0.15 mm/px</strong> を超える遠距離撮影では分解能が不足し、警告が表示されます。できるだけ接写してください。</li>
+            <li>斜め撮影（射影歪み）、ピントボケ、強い影や汚れ・タイル目地は誤差の原因になります。必ず横断輝度グラフで谷の形を確認してください。</li>
+            <li>本アプリは調査補助・簡易目安の算出ツールです。厳密な幅測定・構造診断・瑕疵判定にはクラックスケールやクラックマイクロスコープ等の専用器具と専門家の判断を使用してください。</li>
+            <li>写真および記録データは外部サーバーへ一切送信されません（100%ローカル処理）。</li>
+          </ul>
+        </div>
+        <div data-help-lang="en" hidden>
+          <h3>Quick Manual (4 Steps)</h3>
+          <ol>
+            <li><strong>Capture / Load</strong>: Place a reference object (e.g., 100-yen coin 22.6 mm, card, or ruler) next to the crack and shoot at ~15–30 cm using the green parallel framing guide. You can also import an existing photo or click "Try Demo Image".</li>
+            <li><strong>Scale Calibration</strong>: Choose a reference preset and tap both ends of the reference object on the canvas. Use the 1px D-pad for precise adjustment.</li>
+            <li><strong>Crack Highlight &amp; Width Measurement</strong>: Adjust sensitivity slider <em>C</em> to inspect the crack mask, switch to "Measure Width", and place 2 points crossing the crack perpendicularly. Width (mm) is estimated from the luminance valley Full Width at Half Maximum (FWHM) for up to 5 locations.</li>
+            <li><strong>Inspection Card &amp; Export</strong>: Add a location label and notes, then export the Inspection Card PNG, CSV, JSON, or bundled ZIP locally.</li>
+          </ol>
+          <h3>Limitations &amp; Disclaimer</h3>
+          <ul>
+            <li>If resolution exceeds <strong>0.15 mm/px</strong>, the camera is too far away for fine crack estimation and a warning is shown. Shoot close-up whenever possible.</li>
+            <li>Perspective tilt, motion blur, shadows, dirt, and tile joints affect accuracy. Always verify the luminance valley shape in the cross-section chart.</li>
+            <li>This app is a supplementary estimation tool only. For accurate width measurements, structural diagnostics, or defect judgments, always use calibrated physical instruments (crack scale / crack microscope) and qualified professional judgment.</li>
+            <li>All images and measurements stay 100% inside your browser; nothing is uploaded to external servers.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="./limits.js"></script>
+  <script src="./wake-lock.js"></script>
+  <script src="./sensor.js"></script>
+  <script src="./analysis.js"></script>
+  <script src="./export.js"></script>
+  <script src="./import.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>クラック抽出 ＆ 簡易幅推定カメラ / Crack Width Analyzer</title>
+  <meta name="description" content="ブラウザ完結型のひび割れ抽出・横断FWHM簡易幅推定・調査カード作成Webアプリ">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./diagnostics.css">
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="brand">
+        <img src="./favicon.svg" alt="" class="brand-icon" width="34" height="34">
+        <div>
+          <h1 data-i18n="appTitle">クラック抽出 ＆ 簡易幅推定カメラ</h1>
+          <p class="subtitle" data-i18n="appSub">ひび割れ強調・横断FWHM幅推定・調査カード作成</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="langToggle" class="icon-btn" aria-label="Switch language">EN</button>
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="Toggle theme">☀️</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2 data-i18n="overviewTitle">このアプリについて</h2>
+        <p data-i18n="overviewDesc">RC基礎・外壁・モルタル等のひび割れをスマホで接写または写真読込し、基準物（100円玉・定規等）の2点指定からクラックの簡易推定幅（mm）と輝度断面グラフ、調査カード（PNG/CSV/JSON/ZIP）をブラウザ内だけで作成します。</p>
+        <ul class="feature-list">
+          <li data-i18n="feat1">完全ローカル処理（写真・記録は外部送信されません）</li>
+          <li data-i18n="feat2">正対ガイド付きカメラ撮影 ＆ アルバム写真・デモ画像対応</li>
+          <li data-i18n="feat3">局所適応二値化によるクラック抽出 ＆ 半値全幅（FWHM）推定</li>
+        </ul>
+        <div class="alert alert-warn" role="note" data-i18n="disclaimer">
+          免責事項：本アプリはひび割れ調査の補助・簡易目安の算出ツールです。厳密な幅測定・構造診断・瑕疵判定にはクラックスケール・クラックマイクロスコープ等の専用器具と専門家による判断を使用してください。
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="consentTitle">利用規約・センサー診断</h2>
+        <p class="muted">
+          <a href="./legal/terms.html" data-i18n="termsLink">利用規約</a>
+          <span aria-hidden="true"> / </span>
+          <a href="./legal/privacy.html" data-i18n="privacyLink">プライバシーポリシー</a>
+        </p>
+
+        <label class="consent-row" for="consentCheckbox">
+          <input type="checkbox" id="consentCheckbox">
+          <span data-i18n="consentLabel">利用規約およびプライバシーポリシー（免責事項を含む）に同意します</span>
+        </label>
+
+        <button type="button" id="startDiagBtn" class="btn btn-primary" disabled data-i18n="startDiagBtn">
+          センサーチェック開始
+        </button>
+
+        <div class="quick-links">
+          <button type="button" id="quickPhotoBtn" class="btn btn-secondary" disabled data-i18n="quickPhotoBtn">
+            写真読込モードで進む（カメラ不要）
+          </button>
+          <button type="button" id="quickDemoBtn" class="btn btn-secondary" disabled data-i18n="quickDemoBtn">
+            デモ画像で試す（今すぐ体験）
+          </button>
+        </div>
+
+        <div id="diagStatus" class="status-box" role="status" aria-live="polite" data-i18n="diagIdle">
+          規約に同意してから「センサーチェック開始」を押してください。
+        </div>
+
+        <ul class="check-list">
+          <li class="check-item">
+            <div>
+              <div class="check-title" data-i18n="checkHttps">HTTPS / セキュアコンテキスト</div>
+              <div class="check-detail" id="detailHttps"></div>
+            </div>
+            <span class="badge" id="badgeHttps">未実施</span>
+          </li>
+          <li class="check-item">
+            <div>
+              <div class="check-title" data-i18n="checkCamera">背面カメラ（必須・撮影モード）</div>
+              <div class="check-detail" id="detailCamera"></div>
+            </div>
+            <span class="badge" id="badgeCamera">未実施</span>
+          </li>
+          <li class="check-item">
+            <div>
+              <div class="check-title" data-i18n="checkOrientation">傾きセンサー（任意・正対ガイド用）</div>
+              <div class="check-detail" id="detailOrientation"></div>
+            </div>
+            <span class="badge" id="badgeOrientation">未実施</span>
+          </li>
+        </ul>
+
+        <div id="resultActions" class="result-actions" hidden>
+          <a id="goCameraLink" href="./app/index.html" class="btn btn-success" hidden data-i18n="goCameraBtn">
+            撮影・解析画面へ進む
+          </a>
+          <a id="goPhotoLink" href="./app/index.html?mode=photo" class="btn btn-primary" hidden data-i18n="goPhotoBtn">
+            写真読込モードで進む
+          </a>
+          <a id="goDemoLink" href="./app/index.html?mode=demo" class="btn btn-secondary" hidden data-i18n="goDemoBtn">
+            デモ画像で試す
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>Crack Width Analyzer v0.1.0</span>
+      <span aria-hidden="true">·</span>
+      <a href="./legal/terms.html" data-i18n="termsLink">利用規約</a>
+      <span aria-hidden="true">·</span>
+      <a href="./legal/privacy.html" data-i18n="privacyLink">プライバシーポリシー</a>
+    </footer>
+  </div>
+
+  <script src="./diagnostics.js"></script>
+</body>
+</html>

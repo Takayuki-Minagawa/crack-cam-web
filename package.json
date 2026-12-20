@@ -1,0 +1,14 @@
+{
+  "name": "crack-width-analyzer",
+  "version": "0.1.0",
+  "description": "Zero-build static Web app for concrete/wall crack extraction and simple FWHM width estimation.",
+  "private": true,
+  "scripts": {
+    "check": "node --check diagnostics.js && node --check app/limits.js && node --check app/wake-lock.js && node --check app/sensor.js && node --check app/analysis.js && node --check app/export.js && node --check app/import.js && node --check app/app.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>利用規約 / Terms of Use — Crack Width Analyzer</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="../diagnostics.css">
+</head>
+<body>
+  <div class="container legal-page">
+    <header class="app-header">
+      <div class="brand">
+        <a href="../index.html" class="back-link" aria-label="トップページへ戻る / Back to Top">&larr; <span data-i18n="back">戻る</span></a>
+        <h1 data-i18n="title">利用規約</h1>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="langToggle" class="icon-btn" aria-label="Switch language">EN</button>
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="Toggle theme">☀️</button>
+      </div>
+    </header>
+
+    <main class="card legal-content">
+      <section data-lang="ja">
+        <h2>利用規約・免責事項</h2>
+        <p class="muted">最終更新日：2026年12月 / バージョン 0.1.0</p>
+
+        <h3>1. 本アプリの位置づけ</h3>
+        <p>「クラック抽出 ＆ 簡易幅推定カメラ（Crack Width Analyzer）」（以下「本アプリ」）は、コンクリート・モルタル・外壁・内装などのひび割れ調査における撮影・記録・簡易目安幅の算出を補助するための静的Webアプリケーションです。</p>
+
+        <h3>2. 測定精度・免責事項（重要）</h3>
+        <div class="alert alert-warn">
+          本アプリはひび割れ調査の補助・簡易目安の算出ツールです。厳密な幅測定・構造診断・瑕疵判定・法的証拠には、クラックスケール・クラックマイクロスコープ等の専用測定器具と、建築士・構造技術者等の専門家による判断を使用してください。
+        </div>
+        <ul>
+          <li>推定クラック幅は、撮影距離・レンズ歪み・ピント・照明ムラ・基準スケールの2点指定精度・表面の汚れや影の影響を大きく受けます。</li>
+          <li>幅の目安区分（0.3 mm未満 / 0.3〜0.5 mm / 0.5 mm以上）は一般的な参考表示であり、建築物の構造安全性・耐久性・漏水リスクを判定するものではありません。</li>
+          <li>本アプリの利用または利用不能によって生じたいかなる直接的・間接的損害についても、開発者は一切の責任を負いません。</li>
+        </ul>
+
+        <h3>3. 現場での安全配慮</h3>
+        <p>高所・足場・道路沿い・暗い場所での撮影時は、周囲の安全を十分に確保した上でご利用ください。</p>
+
+        <h3>4. 知的財産権とオープンソース</h3>
+        <p>本アプリのソースコードは MIT License の下で公開されています。使用しているサードパーティライブラリのライセンスは <code>THIRD-PARTY-NOTICES</code> をご参照ください。</p>
+      </section>
+
+      <section data-lang="en" hidden>
+        <h2>Terms of Use &amp; Disclaimer</h2>
+        <p class="muted">Last Updated: December 2026 / Version 0.1.0</p>
+
+        <h3>1. Purpose of This Application</h3>
+        <p>Crack Width Analyzer is a static web application designed to assist with photographing, logging, highlighting, and estimating approximate crack widths on concrete, mortar, exterior walls, and interior surfaces.</p>
+
+        <h3>2. Accuracy &amp; Important Disclaimer</h3>
+        <div class="alert alert-warn">
+          This application is a supplementary estimation tool only. For accurate width measurements, structural diagnostics, defect evaluations, or official inspections, always use calibrated physical instruments (such as a crack scale or crack microscope) and consult qualified structural engineers or licensed inspectors.
+        </div>
+        <ul>
+          <li>Estimated crack widths depend heavily on camera distance, perspective tilt, focus, uneven lighting, shadows, surface dirt, and the accuracy of the two-point reference scale calibration.</li>
+          <li>Reference width classes (&lt; 0.3 mm / 0.3–0.5 mm / &ge; 0.5 mm) are general reference indicators only and do not constitute a structural safety or durability judgment.</li>
+          <li>The author assumes no liability for any direct or indirect damages arising from the use or inability to use this application.</li>
+        </ul>
+
+        <h3>3. On-Site Safety</h3>
+        <p>Always ensure personal safety when photographing cracks on ladders, scaffolding, near traffic, or in low-light environments.</p>
+
+        <h3>4. Open Source License</h3>
+        <p>This application is released under the MIT License. See <code>THIRD-PARTY-NOTICES</code> for third-party library licenses.</p>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <a href="../index.html" data-i18n="backHome">トップページへ戻る</a>
+      <span aria-hidden="true">·</span>
+      <a href="./privacy.html" data-i18n="privacyLink">プライバシーポリシー</a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var savedTheme = localStorage.getItem('crack_theme') || 'dark';
+      var savedLang = localStorage.getItem('crack_lang') || 'ja';
+      var themeBtn = document.getElementById('themeToggle');
+      var langBtn = document.getElementById('langToggle');
+      var dict = {
+        ja: { back: '戻る', title: '利用規約', backHome: 'トップページへ戻る', privacyLink: 'プライバシーポリシー' },
+        en: { back: 'Back', title: 'Terms of Use', backHome: 'Back to Top', privacyLink: 'Privacy Policy' }
+      };
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        themeBtn.textContent = theme === 'light' ? '🌙' : '☀️';
+        localStorage.setItem('crack_theme', theme);
+      }
+      function applyLang(lang) {
+        document.documentElement.lang = lang;
+        langBtn.textContent = lang === 'ja' ? 'EN' : 'JA';
+        document.querySelectorAll('[data-lang]').forEach(function (el) {
+          el.hidden = el.getAttribute('data-lang') !== lang;
+        });
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n');
+          if (dict[lang] && dict[lang][key]) el.textContent = dict[lang][key];
+        });
+        localStorage.setItem('crack_lang', lang);
+      }
+      applyTheme(savedTheme);
+      applyLang(savedLang);
+      themeBtn.addEventListener('click', function () {
+        applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+      });
+      langBtn.addEventListener('click', function () {
+        applyLang(document.documentElement.lang === 'ja' ? 'en' : 'ja');
+      });
+    })();
+  </script>
+</body>
+</html>

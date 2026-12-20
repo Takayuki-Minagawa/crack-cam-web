@@ -2,6 +2,8 @@
 
 Zero-build, zero-npm-dependency static Web application for extracting concrete/wall cracks and estimating approximate crack widths (mm) directly in the browser.
 
+- **Live Demo (GitHub Pages)**: https://takayuki-minagawa.github.io/crack-cam-web/
+
 > **Disclaimer / 免責事項**
 > 本アプリはひび割れ調査の補助・簡易目安の算出ツールです。厳密な幅測定・構造診断・瑕疵判定には、クラックスケール・クラックマイクロスコープ等の専用器具と専門家による判断を使用してください。
 > This application is a supplementary estimation tool only. For accurate width measurements, structural diagnostics, or defect evaluations, always use calibrated physical instruments and qualified professional judgment.
@@ -85,4 +87,3 @@ python3 -m http.server 8080
 
 Released under the [MIT License](./LICENSE).
 Third-party CDN libraries (Chart.js v4.5.1 and JSZip v3.10.1, loaded via jsDelivr with SRI) are documented in [THIRD-PARTY-NOTICES](./THIRD-PARTY-NOTICES).
-# crack-cam-web
